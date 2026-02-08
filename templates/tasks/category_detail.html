@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}{{ category.name }} - Task Manager{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'category_list' %}" class="text-decoration-none text-muted">
+        <i class="bi bi-arrow-left me-1"></i>Back to Categories
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h2 style="color: #1a1a2e;">{{ category.name }}</h2>
+                <p class="text-muted">{{ category.description|default:"No description provided." }}</p>
+                <small class="text-muted">Created: {{ category.created_at|date:"M d, Y H:i" }}</small>
+            </div>
+            <form method="post" action="{% url 'category_delete' category.pk %}"
+                  onsubmit="return confirm('Delete category &quot;{{ category.name }}&quot; and all its tasks?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash me-1"></i>Delete Category
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 style="color: #1a1a2e;">Tasks in this Category ({{ tasks.count }})</h4>
+    <a href="{% url 'task_create' %}" class="btn btn-sm btn-success">
+        <i class="bi bi-plus-lg me-1"></i>Add Task
+    </a>
+</div>
+
+{% if tasks %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Due Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td><a href="{% url 'task_detail' task.pk %}" class="text-decoration-none">{{ task.title }}</a></td>
+                    <td><span class="badge badge-priority-{{ task.priority }}">{{ task.get_priority_display }}</span></td>
+                    <td><span class="badge badge-status-{{ task.status }}">{{ task.get_status_display }}</span></td>
+                    <td>{{ task.due_date|date:"M d, Y"|default:"--" }}</td>
+                    <td>
+                        <a href="{% url 'task_detail' task.pk %}" class="btn btn-sm btn-outline-primary me-1">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <form method="post" action="{% url 'task_delete' task.pk %}" class="d-inline"
+                              onsubmit="return confirm('Delete task &quot;{{ task.title }}&quot;?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-4">
+            <p class="text-muted mb-0">No tasks in this category. <a href="{% url 'task_create' %}">Create one!</a></p>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Categories - Task Manager{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-folder me-2"></i>Categories</h1>
+    <a href="{% url 'category_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>New Category
+    </a>
+</div>
+
+{% if categories %}
+    <div class="row g-4">
+        {% for category in categories %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a href="{% url 'category_detail' category.pk %}" class="text-decoration-none" style="color: #1a1a2e;">
+                            {{ category.name }}
+                        </a>
+                    </h5>
+                    <p class="card-text text-muted">
+                        {{ category.description|default:"No description provided." }}
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-secondary">{{ category.task_count }} task{{ category.task_count|pluralize }}</span>
+                        <small class="text-muted">{{ category.created_at|date:"M d, Y" }}</small>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0 d-flex gap-2">
+                    <a href="{% url 'category_detail' category.pk %}" class="btn btn-sm btn-outline-primary flex-fill">
+                        <i class="bi bi-eye me-1"></i>View
+                    </a>
+                    <form method="post" action="{% url 'category_delete' category.pk %}" class="flex-fill"
+                          onsubmit="return confirm('Delete category &quot;{{ category.name }}&quot; and all its tasks?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                            <i class="bi bi-trash me-1"></i>Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-folder-x" style="font-size: 3rem; color: #9ca3af;"></i>
+            <p class="text-muted mt-3 mb-0">No categories yet. <a href="{% url 'category_create' %}">Create one!</a></p>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
